@@ -15,3 +15,18 @@
 #membership-success-close{border:0;border-radius:5px;padding:13px 36px;background:#08785b;color:#fff;font-weight:750;cursor:pointer}
 #membership-success-close:hover{background:#065e49}
 @media(max-width:480px){.membership-success-dialog{padding:24px 20px}.membership-success-icon{width:56px;height:56px}.membership-success-dialog p{font-size:15px}#membership-success-close{width:100%}}
+
+@media (max-width: 650px) {
+  .membership-section { width: calc(100% - 24px); padding: 20px 0 32px; }
+  .membership-intro h2 { font-size: 24px; }
+  .membership-intro p { font-size: 16px; }
+  #membership-form { padding: 14px 12px; font-size: 16px; }
+  #membership-form fieldset { margin-bottom: 20px; }
+  #membership-form legend { font-size: 18px; padding-bottom: 8px; margin-bottom: 12px; }
+  #membership-form input:not([type=checkbox]),
+  #membership-form select,
+  #membership-form textarea { padding: 9px; min-height: 44px; }
+  .membership-grid { gap: 12px; }
+  .membership-row { margin-top: 12px; }
+  #membership-submit { min-height: 44px; padding: 10px 16px; }
+}
