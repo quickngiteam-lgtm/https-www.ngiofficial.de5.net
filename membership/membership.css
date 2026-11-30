@@ -30,3 +30,29 @@
   .membership-row { margin-top: 12px; }
   #membership-submit { min-height: 44px; padding: 10px 16px; }
 }
+
+.membership-notice {
+  margin: 14px 0;
+  padding: 14px 16px;
+  color: #8e271c;
+  background: #fff8f6;
+  border: 1px solid #d68d86;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+#membership-notice-title { display: block; margin-bottom: 8px; }
+.membership-notice-copy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+.membership-notice-copy p { margin: 0; }
+#membership-form .membership-notice-accept {
+  border-top: 1px solid #e6beb8;
+  margin: 10px 0 0 !important;
+  padding-top: 10px;
+}
+@media (max-width: 600px) {
+  .membership-notice { padding: 12px; }
+  .membership-notice-copy { grid-template-columns: minmax(0, 1fr); }
+}
