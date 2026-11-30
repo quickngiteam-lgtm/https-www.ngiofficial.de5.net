@@ -27,22 +27,3 @@ body.application-page #ufaqWrap .apf-name{font-size:34px}
 body.application-page #ufaqWrap .ufaq-hero .proj-title{font-size:30px}
 body.application-page #ufaqWrap #formCard{scroll-margin-top:20px}
 @media(max-width:650px){body.application-page #ufaqWrap{padding:24px 12px}body.application-page #ufaqWrap .ufaq-landing,body.application-page #ufaqWrap .u-card{padding:20px 16px}body.application-page #ufaqWrap .ufaq-main-title{font-size:40px}body.application-page #ufaqWrap .apf-name{font-size:27px}body.application-page #ufaqWrap .ufaq-hero .proj-title{font-size:23px}body.application-page #ufaqWrap .u-grid{grid-template-columns:minmax(0,1fr)}}
-
-@media (max-width: 650px) {
-  body.application-page #ufaqWrap { padding: 16px 10px; }
-  body.application-page #ufaqWrap .ufaq-landing,
-  body.application-page #ufaqWrap .u-card { padding: 14px 12px; }
-  body.application-page #ufaqWrap .ufaq-main-title { font-size: clamp(28px, 8vw, 36px); }
-  body.application-page #ufaqWrap .apf-name { font-size: 23px; }
-  body.application-page #ufaqWrap .ufaq-hero .proj-title { font-size: 20px; }
-  body.application-page #ufaqWrap .u-sec { margin-bottom: 18px; }
-  body.application-page #ufaqWrap .u-sec > h3 { font-size: 18px; padding-bottom: 8px; margin-bottom: 10px; }
-  body.application-page #ufaqWrap .u-grid { gap: 10px; }
-  body.application-page #ufaqWrap .u-in { padding: 9px; min-height: 44px; }
-  body.application-page #ufaqWrap .u-file-box,
-  body.application-page #ufaqWrap .guardian-box,
-  body.application-page #ufaqWrap .partner-box,
-  body.application-page #ufaqWrap .notice-box,
-  body.application-page #ufaqWrap .privacy-box { padding: 10px; }
-  body.application-page #ufaqWrap #submitBtn { min-height: 44px; padding: 10px 12px; }
-}
