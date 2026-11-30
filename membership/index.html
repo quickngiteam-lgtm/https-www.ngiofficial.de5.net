@@ -7,7 +7,7 @@
 <meta name="description" content="Next Generation Initiative — Empowering Youth. Transforming Communities.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;650;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=ngi-whatsapp-help-5"><link rel="stylesheet" href="membership.css?v=mobile-forms-1"></head>
+<link rel="stylesheet" href="../styles.css?v=ngi-whatsapp-help-5"><link rel="stylesheet" href="membership.css?v=membership-notice-2"></head>
 <body class=""><a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header"><div class="brand-block">
@@ -62,12 +62,20 @@
     </fieldset>
     <fieldset><legend>03. Consent and declaration</legend>
       <p>NGI will use the information you provide to review your membership application and contact you about membership.</p>
-      <div role="note" aria-label="Important membership notice" style="color:#b42318;border:1px solid #d68d86;border-radius:8px;padding:14px 16px;margin:14px 0;background:rgba(180,35,24,.04);line-height:1.65">
-        <strong>Important Membership Notice</strong>
-        <p>Next Generation Initiative (NGI) is currently a student-led voluntary initiative. At present, NGI does not provide any salary, stipend, honorarium, financial assistance, or monetary benefits to its members.</p>
-        <p>Participation is entirely voluntary, and membership does not guarantee any financial compensation or employment.</p>
-        <p>If funding, resources, or other opportunities become available in the future, any potential benefits will be provided in accordance with organizational policies, eligibility requirements, and available resources.</p>
-        <p>Interested individuals are welcome to submit their CVs for consideration and further processing.</p>
+      <div class="membership-notice">
+        <div role="note" aria-labelledby="membership-notice-title">
+          <strong id="membership-notice-title">Important Membership Notice</strong>
+          <div class="membership-notice-copy">
+            <p>Next Generation Initiative (NGI) is currently a student-led voluntary initiative. At present, NGI does not provide any salary, stipend, honorarium, financial assistance, or monetary benefits to its members.</p>
+            <p>Participation is entirely voluntary, and membership does not guarantee any financial compensation or employment.</p>
+            <p>If funding, resources, or other opportunities become available in the future, any potential benefits will be provided in accordance with organizational policies, eligibility requirements, and available resources.</p>
+            <p>Interested individuals are welcome to submit their CVs for consideration and further processing.</p>
+          </div>
+        </div>
+        <label class="membership-check membership-notice-accept">
+          <input type="checkbox" name="noticeAccepted" value="yes" required>
+          <span>I have read and accept the Important Membership Notice. *</span>
+        </label>
       </div>
       <label class="membership-check"><input type="checkbox" name="consent" required> <span>I consent to NGI using my information for these membership purposes. *</span></label>
       <label class="membership-check"><input type="checkbox" name="accuracy" required> <span>I confirm that the information I have provided is accurate. *</span></label>
@@ -125,5 +133,5 @@ Email Us
   <span aria-hidden="true"></span>
   Live Chat Support
 </a>
-<script src="../support-chat.js?v=1" defer></script>
+<script src="../support-chat.js?v=2" defer></script>
 </body></html>
