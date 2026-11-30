@@ -1,0 +1,139 @@
+(() => {
+  const launcher = document.querySelector(".ngi-whatsapp-help");
+  if (!launcher) return;
+
+  const root = new URL(".", document.currentScript.src);
+  const whatsapp = launcher.href;
+  const stylesheet = document.createElement("link");
+  stylesheet.rel = "stylesheet";
+  stylesheet.href = new URL("support-chat.css?v=1", root);
+  stylesheet.addEventListener("load", start, { once: true });
+  document.head.append(stylesheet);
+
+  function start() {
+    const topics = [
+      {
+        question: "How do I join NGI Membership?",
+        match: /\b(join|membership|member|members|register|registration|sign up)\b/,
+        answer: "To join NGI, fill out the Membership Application Form and submit it for review. Membership is voluntary.",
+        link: ["Open the Membership Form", "membership/#membership-title"]
+      },
+      {
+        question: "How can I volunteer with UFAQ?",
+        match: /\b(ufaq|volunteer|volunteers|volunteering|opportunity)\b/,
+        answer: "Visit the UFAQ opportunity page for programme details and the volunteer application.",
+        link: ["View the UFAQ opportunity", "apply-for-ufaq-project-voluntarily/"]
+      },
+      {
+        question: "What is NGI?",
+        match: /\b(ngi|about|mission|vision|initiative)\b/,
+        answer: "Next Generation Initiative (NGI) is an independent, student-led initiative focused on empowering youth and transforming communities.",
+        link: ["Learn about NGI", "about/"]
+      },
+      {
+        question: "How do I contact the NGI team?",
+        match: /\b(contact|support|whatsapp|email|phone|team|agent|human|rabta)\b/,
+        answer: "You can message the NGI team on WhatsApp or email ngiactivities@outlook.com.",
+        link: ["Message NGI on WhatsApp", whatsapp]
+      }
+    ];
+    const toggle = document.createElement("button");
+    toggle.className = launcher.className + " ngi-chat-toggle";
+    toggle.type = "button";
+    toggle.innerHTML = '<b aria-hidden="true">🎧</b> Live Chat Support';
+    toggle.setAttribute("aria-controls", "ngi-support-chat");
+    toggle.setAttribute("aria-expanded", "false");
+
+    const panel = document.createElement("section");
+    panel.id = "ngi-support-chat";
+    panel.className = "ngi-chat";
+    panel.inert = true;
+    panel.setAttribute("aria-labelledby", "ngi-chat-title");
+    panel.innerHTML = `
+      <header class="ngi-chat-header">
+        <h2 id="ngi-chat-title">NGI Support</h2>
+        <button type="button" class="ngi-chat-close" aria-label="Close support chat">×</button>
+      </header>
+      <div class="ngi-chat-log" role="log" aria-label="Chat messages" aria-live="polite">
+        <p class="ngi-chat-message">Hi! I’m NGI’s automated support assistant. Ask about membership, volunteering, or contacting the team.</p>
+      </div>
+      <div class="ngi-chat-typing" role="status" hidden><span aria-hidden="true"><i></i><i></i><i></i></span> Typing…</div>
+      <div class="ngi-chat-suggestions" role="group" aria-label="Suggested questions"></div>
+      <form class="ngi-chat-form">
+        <input aria-label="Your question" placeholder="Type a question…" maxlength="300" required>
+        <button type="submit">Send</button>
+      </form>
+      <a class="ngi-chat-human" target="_blank" rel="noopener noreferrer">Talk to the team on WhatsApp</a>`;
+
+    const log = panel.querySelector(".ngi-chat-log");
+    const typing = panel.querySelector(".ngi-chat-typing");
+    const form = panel.querySelector("form");
+    const input = form.querySelector("input");
+    const send = form.querySelector("button");
+    const close = panel.querySelector(".ngi-chat-close");
+    const suggestions = panel.querySelector(".ngi-chat-suggestions");
+    panel.querySelector(".ngi-chat-human").href = whatsapp;
+    for (const topic of topics) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = topic.question;
+      button.addEventListener("click", () => ask(topic.question, topic));
+      suggestions.append(button);
+    }
+    launcher.replaceWith(toggle);
+    toggle.before(panel);
+
+    function setOpen(open) {
+      toggle.setAttribute("aria-expanded", String(open));
+      if (!open) toggle.focus();
+      panel.inert = !open;
+      panel.classList.toggle("is-open", open);
+      if (open) close.focus({ preventScroll: true });
+    }
+
+    function addMessage(text, className, link) {
+      const message = document.createElement("p");
+      message.className = "ngi-chat-message " + className;
+      message.textContent = text;
+      if (link) {
+        const anchor = document.createElement("a");
+        anchor.textContent = link[0];
+        anchor.href = new URL(link[1], root);
+        message.append(anchor);
+      }
+      log.append(message);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function ask(question, suggestedTopic) {
+      if (!question || send.disabled) return;
+      input.value = "";
+      addMessage(question, "is-user");
+      typing.hidden = false;
+      send.disabled = true;
+      for (const button of suggestions.children) button.disabled = true;
+      const normalized = question.toLowerCase().replace(/[^a-z0-9]+/g, " ");
+      const topic = suggestedTopic || topics.find(item => item.match.test(normalized));
+      window.setTimeout(() => {
+        typing.hidden = true;
+        addMessage(
+          topic?.answer || "I can help with NGI membership, UFAQ volunteering, and contact details. For other questions, message the NGI team on WhatsApp.",
+          "is-assistant",
+          topic?.link || ["Message NGI on WhatsApp", whatsapp]
+        );
+        send.disabled = false;
+        for (const button of suggestions.children) button.disabled = false;
+      }, 5000);
+    }
+
+    toggle.addEventListener("click", () => setOpen(panel.inert));
+    close.addEventListener("click", () => setOpen(false));
+    panel.addEventListener("keydown", event => {
+      if (event.key === "Escape") setOpen(false);
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      ask(input.value.trim());
+    });
+  }
+})();
