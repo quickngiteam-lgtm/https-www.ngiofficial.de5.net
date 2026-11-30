@@ -14,7 +14,7 @@
 .ngi-nav .ngi-nav-submenu a,.ngi-nav .ngi-nav-submenu a:last-child{display:block;white-space:normal;margin:0;padding:10px 12px;border:0;border-radius:2px;background:transparent;color:var(--navy);font-size:15px}
 .ngi-nav .ngi-nav-submenu a:hover,.ngi-nav .ngi-nav-submenu a[aria-current="page"]{background:var(--tint);color:var(--blue-dark)}
 @keyframes ngi-menu-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:960px){.ngi-nav .menu-toggle{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);padding:12px 0;border:0;background:none}.ngi-nav .nav-links{display:none;flex-direction:column;align-items:stretch;gap:0;padding:0 0 12px}.ngi-nav .nav-links.open{display:flex;animation:ngi-menu-in .23s ease-out}.ngi-nav .nav-links>a,.ngi-nav .ngi-nav-group>summary{padding:11px 0;border-bottom:1px solid var(--edge);white-space:normal}.ngi-nav .ngi-nav-group>summary{justify-content:space-between}.ngi-nav .ngi-nav-submenu{position:static;min-width:0;max-width:none;box-shadow:none;border:0;border-left:3px solid var(--blue);padding:4px 0 4px 10px;background:var(--tint);margin:4px 0 8px}.ngi-nav .nav-links>a:last-child{margin:8px 0 0;padding:12px 15px}.ngi-nav .ngi-nav-submenu a:last-child{margin:0;padding:10px 12px}}
+@media(max-width:960px){.ngi-nav .menu-toggle{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);padding:12px 0;border:0;background:none}.ngi-nav .nav-links{display:none;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;padding:0 0 12px}.ngi-nav .nav-links.open{display:flex}.ngi-nav .nav-links.ngi-menu-motion{overflow:hidden}.ngi-nav .nav-links.ngi-menu-motion>*{flex-shrink:0}.ngi-nav .nav-links>a,.ngi-nav .ngi-nav-group>summary{padding:11px 0;border-bottom:1px solid var(--edge);white-space:normal}.ngi-nav .ngi-nav-group>summary{justify-content:space-between}.ngi-nav .ngi-nav-submenu{position:static;min-width:0;max-width:none;box-shadow:none;border:0;border-left:3px solid var(--blue);padding:4px 0 4px 10px;background:var(--tint);margin:4px 0 8px}.ngi-nav .nav-links>a:last-child{margin:8px 0 0;padding:12px 15px}.ngi-nav .ngi-nav-submenu a:last-child{margin:0;padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.ngi-nav *,.ngi-hero-slide{animation:none!important;transition:none!important}}
 .ngi-partners{text-align:center;padding:26px 0 24px;margin-top:22px;border-top:1px solid #ffffff38}
 .ngi-partners h4{font-size:18px;margin:0 0 13px;color:#fff}
@@ -41,3 +41,8 @@
 .ngi-volunteer-submit:disabled{opacity:.55;cursor:not-allowed}
 .ngi-volunteer-fallback{margin-top:15px;font-size:15px}
 @media(max-width:650px){.ngi-volunteer-form{padding:16px 12px}.ngi-volunteer-form legend{font-size:19px}.ngi-volunteer-form input:not([type=checkbox]),.ngi-volunteer-form select,.ngi-volunteer-form textarea{min-height:44px;padding:9px}}
+
+/* Home partner placement; keep footer styling on the other pages. */
+.ngi-home-partners{margin:0;padding:28px 18px 34px;border-top:1px solid var(--edge);background:#fff}
+.ngi-home-partners h2{color:var(--navy);font-size:clamp(23px,3vw,30px);margin:0 0 14px}
+.ngi-home-partners .ngi-partner-logo{border:1px solid var(--edge);box-shadow:0 4px 16px rgba(10,49,84,.06);width:176px;height:102px}
