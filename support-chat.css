@@ -1,5 +1,15 @@
-.ngi-chat-toggle { border: 0; cursor: pointer; }
-.ngi-chat-toggle b { font-size: 1.15rem; }
+.ngi-whatsapp-help.ngi-chat-toggle {
+  border: 1px solid #a9c4d3;
+  background: #fff;
+  color: #142d43;
+  padding: 3px 13px 3px 8px;
+  box-shadow: 0 4px 14px #102b4140;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 750;
+}
+.ngi-whatsapp-help.ngi-chat-toggle:hover { background: #eff6ff; color: #142d43; }
+.ngi-chat-icon { width: 34px; height: 34px; flex: 0 0 34px; }
 .ngi-chat {
   position: fixed;
   right: max(.75rem, env(safe-area-inset-right));
