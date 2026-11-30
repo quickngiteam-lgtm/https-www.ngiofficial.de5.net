@@ -15,6 +15,48 @@
     const ufaq = ["View the UFAQ opportunity", "apply-for-ufaq-project-voluntarily/"];
     const contact = ["Choose Talk to a Live Agent above to reach the NGI team, or email ngiactivities@outlook.com."];
     const clarify = ["Do you mean NGI membership or the UFAQ volunteer programme?"];
+
+    // Public facts only. Chat never reads page HTML, configuration, or submissions at runtime.
+    const publicPages = [
+      {
+        match: /\b(donat\w*|contribut\w*|fundraising|fund rais\w*|financial transparency|chanda|atiya)\b|عطیہ|चंदा/u,
+        reply: ["The NGI homepage says contributions support grassroots programmes and describes its commitment to financial transparency. For official contribution instructions, choose Talk to a Live Agent.", ["Visit the NGI homepage", "./"]]
+      },
+      {
+        match: /\b(girls? education|girls? (can |should )?(go to school|learn)|educat\w* (a )?girls?|girls? schooling|larkiy\w* ki taleem)\b|لڑکیوں کی تعلیم|लड़कियों की शिक्षा/u,
+        reply: ["NGI’s girls’ education campaign calls for safe, inclusive, quality learning and for removing barriers that keep girls from education in Pakistan.", ["Read the girls’ education campaign", "./#girls-education-title"]]
+      },
+      {
+        match: /\b(visions?|missions?|goals?|guiding principles|maqsad|maqsat)\b|مقصد|उद्देश्य/u,
+        reply: ["NGI’s vision is an educated, empowered, inclusive and socially responsible society. Its mission is to empower youth through education, awareness, leadership development, critical thinking, community engagement and collaboration.", ["Read Vision & Mission", "vision-mission/"]]
+      },
+      {
+        match: /\b(founder|president|secretary|program(?:me)? director|media coordinator|leadership|core team|founding team|who leads|who runs|sadar)\b|قیادت|नेतृत्व/u,
+        reply: ["NGI’s Founding Leadership page lists the core team and their public roles.", ["See NGI Founding Leadership", "leadership/"]]
+      },
+      {
+        match: /\b(where is ngi|where .* based|based in|location|mirpurkhas|mirpur khas|headquarters|ngi kahan|ngi kaha)\b|کہاں|कहाँ/u,
+        reply: ["NGI is based in Mirpurkhas, Sindh, Pakistan, and works with both rural and urban youth.", ["Read About NGI", "about/"]]
+      },
+      {
+        match: /\b(registered ngo|legal status|registered organi[sz]ation|how (does ngi|do you) work|how we work|collaborat\w*|partnerships?|partners?)\b|شراکت|साझेदारी/u,
+        reply: ["NGI is an independent, student-led initiative. It collaborates with NGOs registered in Pakistan on youth and community programmes. Those partnerships do not mean NGI itself is a registered NGO.", ["Read how NGI works", "about/"]]
+      },
+      {
+        match: /\b(ufaq|ufak|ufaaq)\b.*\b(themes?|focus|topics?|activities|areas?)\b|\b(themes?|focus|topics?|activities|areas?)\b.*\b(ufaq|ufak|ufaaq)\b/u,
+        reply: ["UFAQ lists four themes: Social Awareness, Peace and Civic Education, Human Rights, and Democracy and Youth Participation.", ufaq]
+      }
+    ];
+    const publicRoles = [
+      [/\bvice president\b/, "Muhammad Ayoub", "Vice President"],
+      [/\bjoint secretary\b/, "Muhammad Junaid", "Joint Secretary"],
+      [/\bgeneral secretary\b/, "Farooq Ahmed", "General Secretary"],
+      [/\bprogram(?:me)? director\b/, "Ikhlaque Ahmed", "Program Director"],
+      [/\bmedia coordinator\b/, "Mehak Kumbhar", "Media Coordinator"],
+      [/\b(founder|president|who leads ngi|who runs ngi)\b/, "Zain Ul Abdin", "Founder and President"]
+    ];
+    const privateRequest = /\b(passwords?|passcodes?|api keys?|access tokens?|secret keys?|private keys?|credentials?|source code|server config|backend (config|settings)|internal (records?|data|logs?|files?)|applicant (list|records?|data)|form submissions|submitted (forms|data|records?)|database|admin (panel|login|password)|personal (records?|data|details|phone|email)|bank (account|details)|cnic|national id)\b|پاس ورڈ|شناختی کارڈ|पासवर्ड|आधार/u;
+
     const answers = {
       membership: {
         apply: ["Open the Membership Application Form, fill in the required fields, accept the notice and declarations, then submit it for review.", membership],
@@ -72,6 +114,9 @@
 
     function findReply(question) {
       const text = question.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+      if (privateRequest.test(text)) {
+        return ["This chat shares approved public information only. It can’t access private records, credentials, or form submissions. For help, choose Talk to a Live Agent."];
+      }
       const words = text.split(" ");
       const areas = Object.entries(areaWords).filter(([, terms]) =>
         words.some(word => terms.some(term => nearWord(word, term)))
@@ -79,6 +124,16 @@
       if (/^(hi|hello|hey|salam|assalam o alaikum|السلام علیکم|नमस्ते)$/u.test(text)) {
         return ["Hello! I can help with NGI membership, UFAQ volunteering, and application questions."];
       }
+      if (/\b(privacy|data use|data usage|who can see|how (do you|does ngi) use my (data|information))\b|رازداری|गोपनीयता/u.test(text)) {
+        if (areas.length > 1) return clarify;
+        if (areas[0] === "ufaq") return ["The public UFAQ notice says application information is used for volunteer selection, communication and programme records. Access is limited to authorized NGI team members and, where needed, Amarta Peace Foundation.", ufaq];
+        if (areas[0] === "membership") return ["The Membership Form says NGI uses the information to review your application and contact you about membership.", membership];
+        return clarify;
+      }
+      const role = !areas.length && publicRoles.find(([match]) => match.test(text));
+      if (role) return ["NGI’s Founding Leadership page lists " + role[1] + " as " + role[2] + ".", ["See NGI Founding Leadership", "leadership/"]];
+      const publicReply = publicPages.find(page => page.match.test(text));
+      if (publicReply && (!areas.length || publicReply.reply[1] === ufaq)) return publicReply.reply;
       if (/\b(contact|whatsapp|email|phone number|live agent|human|rabta)\b|رابطہ|संपर्क/u.test(text)) return contact;
       if (/\b(error|failed|stuck|not working|can t submit|cannot submit|submit nahi|not submitting)\b|خرابی|त्रुटि/u.test(text)) {
         return ["Check the form’s error message and the fields marked required. If it still fails, choose Talk to a Live Agent and share the error text without personal details."];
@@ -104,7 +159,7 @@
       if (about && /\bngi\b|این جی آئی|एनजीआई/u.test(text) && !area) {
         return ["NGI stands for Next Generation Initiative, an independent, student-led youth initiative.", ["Learn about NGI", "about/"]];
       }
-      return ["I couldn’t confirm an answer to that question. Try asking about joining NGI, UFAQ volunteering, required details, or an application status. You can also choose Talk to a Live Agent."];
+      return ["I couldn’t confirm an answer to that question. Try asking about NGI programmes, our mission, leadership, Membership or UFAQ. You can also choose Talk to a Live Agent."];
     }
 
     const toggle = document.createElement("button");
