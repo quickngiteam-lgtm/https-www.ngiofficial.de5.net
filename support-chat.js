@@ -6,7 +6,7 @@
   const whatsapp = launcher.href;
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("support-chat.css?v=1", root);
+  stylesheet.href = new URL("support-chat.css?v=2", root);
   stylesheet.addEventListener("load", start, { once: true });
   document.head.append(stylesheet);
 
@@ -40,7 +40,18 @@
     const toggle = document.createElement("button");
     toggle.className = launcher.className + " ngi-chat-toggle";
     toggle.type = "button";
-    toggle.innerHTML = '<b aria-hidden="true">🎧</b> Live Chat Support';
+    toggle.innerHTML = `
+      <svg class="ngi-chat-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <path d="M7 21v-4a13 13 0 0 1 26 0v9c0 5-3 8-8 8h-3" fill="none" stroke="#174975" stroke-width="2.7" stroke-linecap="round"/>
+        <rect x="3" y="16" width="7" height="10" rx="3.5" fill="#4287de"/>
+        <rect x="30" y="16" width="7" height="10" rx="3.5" fill="#6654cd"/>
+        <rect x="8" y="10" width="24" height="20" rx="10" fill="#dce9f8"/>
+        <rect x="11" y="14" width="18" height="12" rx="6" fill="#103e72"/>
+        <circle cx="17" cy="20" r="1.8" fill="#74b8ff"/>
+        <circle cx="23" cy="20" r="1.8" fill="#b0a3ff"/>
+        <rect x="17" y="31" width="8" height="6" rx="3" fill="#174975"/>
+      </svg>
+      Chat With Us`;
     toggle.setAttribute("aria-controls", "ngi-support-chat");
     toggle.setAttribute("aria-expanded", "false");
 
