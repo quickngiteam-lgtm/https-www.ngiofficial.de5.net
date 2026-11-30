@@ -6,36 +6,107 @@
   const whatsapp = launcher.href;
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("support-chat.css?v=2", root);
+  stylesheet.href = new URL("support-chat.css?v=3", root);
   stylesheet.addEventListener("load", start, { once: true });
   document.head.append(stylesheet);
 
   function start() {
-    const topics = [
-      {
-        question: "How do I join NGI Membership?",
-        match: /\b(join|membership|member|members|register|registration|sign up)\b/,
-        answer: "To join NGI, fill out the Membership Application Form and submit it for review. Membership is voluntary.",
-        link: ["Open the Membership Form", "membership/#membership-title"]
+    const membership = ["Open the Membership Form", "membership/#membership-title"];
+    const ufaq = ["View the UFAQ opportunity", "apply-for-ufaq-project-voluntarily/"];
+    const contact = ["Choose Talk to a Live Agent above to reach the NGI team, or email ngiactivities@outlook.com."];
+    const clarify = ["Do you mean NGI membership or the UFAQ volunteer programme?"];
+    const answers = {
+      membership: {
+        apply: ["Open the Membership Application Form, fill in the required fields, accept the notice and declarations, then submit it for review.", membership],
+        requirements: ["The form asks for your name, email, Pakistani mobile number, district, city, education, area of interest and reason for joining. It also requires accepting the notice and confirming consent and accuracy.", membership],
+        pay: ["NGI membership is voluntary. NGI currently provides no salary, stipend, honorarium or financial benefits, and membership does not guarantee employment.", membership],
+        status: ["After submission, save your application reference number. The NGI team reviews applications and contacts applicants about next steps. For a specific application, choose Talk to a Live Agent.", membership],
+        cv: ["The Membership Application Form has no CV upload field. The membership notice says interested individuals may submit a CV for consideration. Ask the NGI team how to share it.", membership]
       },
-      {
-        question: "How can I volunteer with UFAQ?",
-        match: /\b(ufaq|volunteer|volunteers|volunteering|opportunity)\b/,
-        answer: "Visit the UFAQ opportunity page for programme details and the volunteer application.",
-        link: ["View the UFAQ opportunity", "apply-for-ufaq-project-voluntarily/"]
-      },
-      {
-        question: "What is NGI?",
-        match: /\b(ngi|about|mission|vision|initiative)\b/,
-        answer: "Next Generation Initiative (NGI) is an independent, student-led initiative focused on empowering youth and transforming communities.",
-        link: ["Learn about NGI", "about/"]
-      },
-      {
-        question: "How do I contact the NGI team?",
-        match: /\b(contact|support|whatsapp|email|phone|team|agent|human|rabta)\b/,
-        answer: "Choose Talk to a Live Agent above to contact the NGI team, or email ngiactivities@outlook.com."
+      ufaq: {
+        apply: ["Open the UFAQ opportunity page and choose Apply. Complete the volunteer form and submit it for the team to review.", ufaq],
+        about: ["UFAQ is a youth-led programme by Amarta Peace Foundation, implemented in partnership with NGI.", ufaq],
+        requirements: ["The UFAQ form requires a CV and emergency contact details. Applicants under 18 also need parent or guardian consent.", ufaq],
+        pay: ["UFAQ participation is voluntary and does not entitle volunteers to salary, stipend, travel allowance or other compensation. Any benefit must be in the written programme policy or agreement.", ufaq],
+        status: ["The UFAQ team reviews submissions and contacts applicants on the WhatsApp number or email they provided. For an update about your own application, choose Talk to a Live Agent.", ufaq],
+        cv: ["The UFAQ form requires a CV or résumé up to 500 KB. Accepted formats are PDF, DOC, DOCX, JPG and PNG.", ufaq],
+        age: ["UFAQ applicants under 18 need parent or guardian consent. See the UFAQ application form for the guardian details it asks for.", ufaq]
       }
+    };
+    const topics = [
+      { question: "How do I join NGI Membership?", area: "membership", reply: answers.membership.apply },
+      { question: "How can I volunteer with UFAQ?", area: "ufaq", reply: answers.ufaq.apply },
+      { question: "What details do I need for membership?", area: "membership", reply: answers.membership.requirements },
+      { question: "Is NGI membership paid?", area: "membership", reply: answers.membership.pay }
     ];
+    const areaWords = {
+      membership: ["membership", "member", "members", "membship", "rukniyat", "رکنیت", "सदस्यता"],
+      ufaq: ["ufaq", "ufak", "ufaqh", "ufaaq", "volunteer", "volunteering", "volunteers", "razakar", "رضاکار", "वालंटियर"]
+    };
+    const intents = {
+      fee: /\b(fees?|charges?|costs?|free|muft|paisa dena|paise dene)\b|فیس|फीस|शुल्क/u,
+      deadline: /\b(deadline|last date|closing date|kab tak|aakhri tareekh|last day|close date)\b|آخری تاریخ|अंतिम तारीख/u,
+      status: /\b(status|reference|tracking|track|response|next steps|after submi\w*|submitted|already applied|confirmation|reply kab|jawab kab)\b|حیثیت|स्थिति/u,
+      pay: /\b(paid|pay|payment|salary|stipend|allowance|compensation|wage|tankha[h]?|tankhwah|muawza|honorarium|benefits?|job|employment|paise mil|paisa mil)\b|تنخواہ|وظیفہ|वेतन|सैलरी/u,
+      cv: /\b(cv|resume|résumé|500 kb|file size)\b|سی وی|रिज्यूमे/u,
+      age: /\b(age|under 18|minor|guardian|parent|umar)\b|عمر|उम्र/u,
+      requirements: /\b(requirements?|required|eligible|eligibility|documents?|criteria|details|zaroori|kya chahiye|kaun apply|kon apply)\b|ضروری|दस्तावेज़|पात्रता/u,
+      apply: /\b(join\w*|apply\w*|applications?|submit|register\w*|registration|sign up|form|kaise|kesay|kese|kaisay|kaysay)\b|درخواست|شامل|आवेदन|जुड़/u
+    };
+    let lastArea;
+
+    function nearWord(word, expected) {
+      if (word === expected) return true;
+      if (expected.length < 6 || !/^[a-z]+$/.test(word) || Math.abs(word.length - expected.length) > 1) return false;
+      let index = 0;
+      while (word[index] === expected[index]) index++;
+      if (word.length === expected.length) {
+        return word.slice(index + 1) === expected.slice(index + 1) ||
+          (word[index] === expected[index + 1] && word[index + 1] === expected[index] &&
+            word.slice(index + 2) === expected.slice(index + 2));
+      }
+      const longer = word.length > expected.length ? word : expected;
+      const shorter = word.length > expected.length ? expected : word;
+      return longer.slice(index + 1) === shorter.slice(index);
+    }
+
+    function findReply(question) {
+      const text = question.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+      const words = text.split(" ");
+      const areas = Object.entries(areaWords).filter(([, terms]) =>
+        words.some(word => terms.some(term => nearWord(word, term)))
+      ).map(([area]) => area);
+      if (/^(hi|hello|hey|salam|assalam o alaikum|السلام علیکم|नमस्ते)$/u.test(text)) {
+        return ["Hello! I can help with NGI membership, UFAQ volunteering, and application questions."];
+      }
+      if (/\b(contact|whatsapp|email|phone number|live agent|human|rabta)\b|رابطہ|संपर्क/u.test(text)) return contact;
+      if (/\b(error|failed|stuck|not working|can t submit|cannot submit|submit nahi|not submitting)\b|خرابی|त्रुटि/u.test(text)) {
+        return ["Check the form’s error message and the fields marked required. If it still fails, choose Talk to a Live Agent and share the error text without personal details."];
+      }
+      const intent = Object.keys(intents).find(key => intents[key].test(text));
+      const about = /^(ngi|ufaq|ufak)$|\b(what is|about|full form|stand for|kya hai|kia hai)\b|کیا ہے|क्या है/u.test(text);
+      if (areas.length > 1) return clarify;
+      if (intent === "apply" && (/\bngi\b/.test(text) || (!lastArea && /^join$/.test(text))) && !areas.length) {
+        areas.push("membership");
+      }
+      const area = areas[0] || ((intent || /^(yes|haan|han|جی|हाँ)$/u.test(text)) ? lastArea : undefined);
+      if (areas[0]) lastArea = areas[0];
+      if (intent === "fee" || intent === "deadline") {
+        const detail = intent === "fee" ? "fee information" : "a current deadline";
+        return area ? ["I don’t have confirmed " + detail + " for this application. Please check with the NGI team using Talk to a Live Agent.", area === "ufaq" ? ufaq : membership] : clarify;
+      }
+      if (intent && !area) return clarify;
+      if (area) {
+        if (intent) return answers[area][intent] || ["I don’t have confirmed information on that requirement. Please check the official form or ask the NGI team.", area === "ufaq" ? ufaq : membership];
+        if (about && area === "ufaq") return answers.ufaq.about;
+        if (words.length <= 2) return answers[area].apply;
+      }
+      if (about && /\bngi\b|این جی آئی|एनजीआई/u.test(text) && !area) {
+        return ["NGI stands for Next Generation Initiative, an independent, student-led youth initiative.", ["Learn about NGI", "about/"]];
+      }
+      return ["I couldn’t confirm an answer to that question. Try asking about joining NGI, UFAQ volunteering, required details, or an application status. You can also choose Talk to a Live Agent."];
+    }
+
     const toggle = document.createElement("button");
     toggle.className = launcher.className + " ngi-chat-toggle";
     toggle.type = "button";
@@ -91,12 +162,26 @@
     launcher.replaceWith(toggle);
     toggle.before(panel);
 
+    const viewport = window.visualViewport;
+    function fitViewport() {
+      if (!viewport || panel.inert) return;
+      const bottom = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      panel.classList.toggle("has-keyboard", bottom > 80);
+      panel.style.setProperty("--ngi-chat-keyboard", bottom + "px");
+      panel.style.setProperty("--ngi-chat-viewport", viewport.height + "px");
+    }
+    viewport?.addEventListener("resize", fitViewport);
+    viewport?.addEventListener("scroll", fitViewport);
+
     function setOpen(open) {
       toggle.setAttribute("aria-expanded", String(open));
       if (!open) toggle.focus();
       panel.inert = !open;
       panel.classList.toggle("is-open", open);
-      if (open) close.focus({ preventScroll: true });
+      if (open) {
+        fitViewport();
+        close.focus({ preventScroll: true });
+      }
     }
 
     function addMessage(text, className, link) {
@@ -136,13 +221,12 @@
       typing.hidden = false;
       send.disabled = true;
       for (const button of suggestions.children) button.disabled = true;
-      const normalized = question.toLowerCase().replace(/[^a-z0-9]+/g, " ");
-      const topic = suggestedTopic || topics.find(item => item.match.test(normalized));
+      if (suggestedTopic) lastArea = suggestedTopic.area;
+      const [reply, link] = suggestedTopic?.reply || findReply(question);
       window.setTimeout(async () => {
         typing.hidden = true;
-        const reply = topic?.answer || "I can help with NGI membership, UFAQ volunteering, and contact details. For other questions, choose Talk to a Live Agent above.";
         await animateReply(reply);
-        addMessage(reply, "is-assistant", topic?.link);
+        addMessage(reply, "is-assistant", link);
         send.disabled = false;
         for (const button of suggestions.children) button.disabled = false;
       }, 5000);
