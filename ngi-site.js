@@ -57,7 +57,7 @@
   if(hero){
     const slides=[...hero.querySelectorAll("[data-ngi-slide]")], controls=hero.querySelector(".ngi-hero-controls"), pause=hero.querySelector("[data-hero-pause]");
     if(slides.length>1&&controls&&pause){
-      let index=0, timer, playing=!window.matchMedia("(prefers-reduced-motion: reduce)").matches, hovering=false;
+      let index=0, timer, playing=false, hovering=false;
       function show(n){index=(n+slides.length)%slides.length;slides.forEach((slide,i)=>slide.hidden=i!==index);}
       function schedule(){clearInterval(timer);if(playing&&!hovering&&!document.hidden)timer=setInterval(()=>show(index+1),6500);}
       function update(){pause.textContent=playing?"Pause":"Play";pause.setAttribute("aria-label",playing?"Pause slideshow":"Play slideshow");schedule();}
