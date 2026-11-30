@@ -1,0 +1,43 @@
+/* NGI navigation extensions: existing theme tokens and layout are preserved. */
+.ngi-nav .nav-links {align-items:center;gap:clamp(12px,1.7vw,26px)}
+.ngi-nav .nav-links>a,.ngi-nav .ngi-nav-group>summary{font-size:16px;font-weight:700;color:var(--navy);text-decoration:none;white-space:nowrap}
+.ngi-nav .nav-links>a{margin-left:0;background:none;padding:15px 0 12px;border-bottom:3px solid transparent}
+.ngi-nav .nav-links>a:hover,.ngi-nav .nav-links>a[aria-current="page"]{color:var(--blue);border-bottom-color:var(--blue);background:none}
+.ngi-nav .nav-links>a:last-child{margin-left:auto;background:var(--blue);color:#fff;border:0;padding:15px 22px}
+.ngi-nav .nav-links>a:last-child:hover{background:var(--blue-dark);color:white}
+.ngi-nav .ngi-nav-group{position:relative}
+.ngi-nav .ngi-nav-group>summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;padding:15px 0;line-height:1.25}
+.ngi-nav summary::-webkit-details-marker{display:none}
+.ngi-nav summary svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;transition:transform .2s}
+.ngi-nav-group[open]>summary svg{transform:rotate(180deg)}
+.ngi-nav .ngi-nav-submenu{position:absolute;top:100%;left:0;z-index:50;min-width:235px;max-width:calc(100vw - 36px);padding:6px;background:#fff;border:1px solid var(--edge);border-top:3px solid var(--blue);box-shadow:0 12px 28px #0a315420;border-radius:3px;animation:ngi-menu-in .18s ease-out}
+.ngi-nav .ngi-nav-submenu a,.ngi-nav .ngi-nav-submenu a:last-child{display:block;white-space:normal;margin:0;padding:10px 12px;border:0;border-radius:2px;background:transparent;color:var(--navy);font-size:15px}
+.ngi-nav .ngi-nav-submenu a:hover,.ngi-nav .ngi-nav-submenu a[aria-current="page"]{background:var(--tint);color:var(--blue-dark)}
+@keyframes ngi-menu-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:960px){.ngi-nav .menu-toggle{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);padding:12px 0;border:0;background:none}.ngi-nav .nav-links{display:none;flex-direction:column;align-items:stretch;gap:0;padding:0 0 12px}.ngi-nav .nav-links.open{display:flex;animation:ngi-menu-in .23s ease-out}.ngi-nav .nav-links>a,.ngi-nav .ngi-nav-group>summary{padding:11px 0;border-bottom:1px solid var(--edge);white-space:normal}.ngi-nav .ngi-nav-group>summary{justify-content:space-between}.ngi-nav .ngi-nav-submenu{position:static;min-width:0;max-width:none;box-shadow:none;border:0;border-left:3px solid var(--blue);padding:4px 0 4px 10px;background:var(--tint);margin:4px 0 8px}.ngi-nav .nav-links>a:last-child{margin:8px 0 0;padding:12px 15px}.ngi-nav .ngi-nav-submenu a:last-child{margin:0;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.ngi-nav *,.ngi-hero-slide{animation:none!important;transition:none!important}}
+.ngi-partners{text-align:center;padding:26px 0 24px;margin-top:22px;border-top:1px solid #ffffff38}
+.ngi-partners h4{font-size:18px;margin:0 0 13px;color:#fff}
+.ngi-partner-logo{display:grid;place-items:center;background:white;border-radius:5px;width:176px;height:102px;margin:auto;padding:9px}
+.ngi-partner-logo img{width:100%;height:100%;object-fit:contain}
+.ngi-wide-card{grid-column:1/-1}
+.ngi-wide-card p+p{margin-top:14px}
+.ngi-section-action{margin-top:16px}
+.ngi-coming-soon{display:inline-block;padding:4px 10px;margin-bottom:14px;background:var(--tint);color:var(--blue-dark);font-weight:700;font-size:13px;border-radius:3px}
+.ngi-hero-slide[hidden],.ngi-hero-controls[hidden],.ngi-volunteer-fallback[hidden]{display:none!important}
+.home-page .ngi-hero-slide{width:100%;aspect-ratio:3/4;background:#fff;animation:ngi-hero-fade .35s ease}
+.home-page .ngi-hero-slide img{width:100%;height:100%;object-fit:contain}
+@keyframes ngi-hero-fade{from{opacity:.4}to{opacity:1}}
+.ngi-hero-controls{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px auto 0}
+.ngi-hero-controls button,.ngi-secondary-btn{min-height:40px;min-width:44px;padding:7px 13px;border:1px solid var(--edge);border-radius:3px;background:white;color:var(--navy);font-weight:700}
+.ngi-hero-controls button:hover,.ngi-secondary-btn:hover{background:var(--tint)}
+.ngi-volunteer-form{padding:28px 32px;border:1px solid var(--edge);border-top:5px solid var(--blue)}
+.ngi-volunteer-form fieldset{border:0;padding:0;margin:0 0 28px;min-width:0}
+.ngi-volunteer-form legend{font-size:23px;font-weight:800;color:var(--navy);width:100%;padding:0 0 10px;border-bottom:1px solid var(--edge);margin-bottom:20px}
+.ngi-volunteer-form label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.ngi-volunteer-form input:not([type=checkbox]),.ngi-volunteer-form select,.ngi-volunteer-form textarea{width:100%;min-width:0;border:1px solid #a9bdca;border-radius:4px;background:white;padding:12px;font-size:16px;color:var(--ink)}
+.ngi-volunteer-form textarea{resize:vertical}
+.ngi-volunteer-submit{width:100%}
+.ngi-volunteer-submit:disabled{opacity:.55;cursor:not-allowed}
+.ngi-volunteer-fallback{margin-top:15px;font-size:15px}
+@media(max-width:650px){.ngi-volunteer-form{padding:16px 12px}.ngi-volunteer-form legend{font-size:19px}.ngi-volunteer-form input:not([type=checkbox]),.ngi-volunteer-form select,.ngi-volunteer-form textarea{min-height:44px;padding:9px}}
