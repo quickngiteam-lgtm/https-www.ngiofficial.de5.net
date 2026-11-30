@@ -33,8 +33,7 @@
       {
         question: "How do I contact the NGI team?",
         match: /\b(contact|support|whatsapp|email|phone|team|agent|human|rabta)\b/,
-        answer: "You can message the NGI team on WhatsApp or email ngiactivities@outlook.com.",
-        link: ["Message NGI on WhatsApp", whatsapp]
+        answer: "Choose Talk to a Live Agent above to contact the NGI team, or email ngiactivities@outlook.com."
       }
     ];
     const toggle = document.createElement("button");
@@ -62,19 +61,17 @@
     panel.setAttribute("aria-labelledby", "ngi-chat-title");
     panel.innerHTML = `
       <header class="ngi-chat-header">
-        <h2 id="ngi-chat-title">NGI Support</h2>
+        <h2 id="ngi-chat-title">NGI AI Assistant</h2>
         <button type="button" class="ngi-chat-close" aria-label="Close support chat">×</button>
       </header>
-      <div class="ngi-chat-log" role="log" aria-label="Chat messages" aria-live="polite">
-        <p class="ngi-chat-message">Hi! I’m NGI’s automated support assistant. Ask about membership, volunteering, or contacting the team.</p>
-      </div>
+      <a class="ngi-chat-human" target="_blank" rel="noopener noreferrer">Talk to a Live Agent</a>
+      <div class="ngi-chat-log" role="log" aria-label="Chat messages" aria-live="polite"></div>
       <div class="ngi-chat-typing" role="status" hidden><span aria-hidden="true"><i></i><i></i><i></i></span> Typing…</div>
       <div class="ngi-chat-suggestions" role="group" aria-label="Suggested questions"></div>
       <form class="ngi-chat-form">
         <input aria-label="Your question" placeholder="Type a question…" maxlength="300" required>
         <button type="submit">Send</button>
-      </form>
-      <a class="ngi-chat-human" target="_blank" rel="noopener noreferrer">Talk to the team on WhatsApp</a>`;
+      </form>`;
 
     const log = panel.querySelector(".ngi-chat-log");
     const typing = panel.querySelector(".ngi-chat-typing");
@@ -116,6 +113,22 @@
       log.scrollTop = log.scrollHeight;
     }
 
+    async function animateReply(text) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const preview = document.createElement("p");
+      preview.className = "ngi-chat-message is-assistant";
+      preview.setAttribute("aria-hidden", "true");
+      log.append(preview);
+      const words = text.match(/\S+\s*/g);
+      for (const word of words) {
+        preview.textContent += word;
+        log.scrollTop = log.scrollHeight;
+        await new Promise(resolve => window.setTimeout(resolve, 65));
+      }
+      preview.remove();
+    }
+
     function ask(question, suggestedTopic) {
       if (!question || send.disabled) return;
       input.value = "";
@@ -125,13 +138,11 @@
       for (const button of suggestions.children) button.disabled = true;
       const normalized = question.toLowerCase().replace(/[^a-z0-9]+/g, " ");
       const topic = suggestedTopic || topics.find(item => item.match.test(normalized));
-      window.setTimeout(() => {
+      window.setTimeout(async () => {
         typing.hidden = true;
-        addMessage(
-          topic?.answer || "I can help with NGI membership, UFAQ volunteering, and contact details. For other questions, message the NGI team on WhatsApp.",
-          "is-assistant",
-          topic?.link || ["Message NGI on WhatsApp", whatsapp]
-        );
+        const reply = topic?.answer || "I can help with NGI membership, UFAQ volunteering, and contact details. For other questions, choose Talk to a Live Agent above.";
+        await animateReply(reply);
+        addMessage(reply, "is-assistant", topic?.link);
         send.disabled = false;
         for (const button of suggestions.children) button.disabled = false;
       }, 5000);
