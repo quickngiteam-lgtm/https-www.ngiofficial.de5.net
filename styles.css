@@ -120,3 +120,8 @@
   border-left: 2px solid currentColor;
   transform: skewY(-35deg);
 }
+
+/* NGI brand logo: slightly larger, with a subtle brand-color frame. */
+.brand-logo{width:96px;height:96px;flex:0 0 96px;border:3px solid #0a527d;border-radius:14px;padding:5px;background:#fff;box-shadow:0 0 0 2px #d5e7ef,0 4px 12px rgba(10,49,84,.12);overflow:hidden}
+.brand-logo img{width:100%;height:100%;object-fit:contain}
+@media(max-width:700px){.brand-logo{width:74px;height:74px;flex-basis:74px;padding:4px;border-width:2px;border-radius:11px}}
