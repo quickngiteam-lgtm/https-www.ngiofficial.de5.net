@@ -25,8 +25,8 @@ const $=id=>document.getElementById(id),app='vpaas-magic-cookie-0ad6978b3dc14081
 const meeting=$('meeting'),join=$('join'),otp=$('otp-frame'),bridge=$('guest-bridge'),room=$('room'),token=$('token');
 let api=null,joined=false,connecting=false,moderator=false,closing=false,ready=false,lastCheck=0,receipt='',frame=null,origin='',embed='';
 const msg=t=>$('status').textContent=t,read=k=>{try{return sessionStorage.getItem('ngi-live-v5:'+k)||''}catch{return ''}},save=(k,v)=>{try{if(v)sessionStorage.setItem('ngi-live-v5:'+k,v);else sessionStorage.removeItem('ngi-live-v5:'+k)}catch{}},random=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),allowedOrigin=o=>/^https:\/\/(?:script\.google\.com|(?:[a-z0-9-]+-)?script\.googleusercontent\.com)$/.test(o);
-const hash=new URLSearchParams(location.hash.slice(1)),legacy=hash.has('room')||hash.has('token'),invite=hash.get('invite')||'',guest=legacy||hash.has('invite');
-if(location.hash)history.replaceState(null,'',location.pathname);
+const hash=new URLSearchParams(location.hash.slice(1)),legacy=hash.has('room')||hash.has('token'),invite=hash.get('invite')||'',guest=legacy||hash.has('invite')||history.state?.ngiGuest===true;
+if(location.hash)history.replaceState({ngiGuest:guest},'',location.pathname);
 $('otp-admin').hidden=guest;$('guest-profile').hidden=!guest;$('inviteTools').hidden=true;$('access').hidden=!guest;join.textContent='Join Session';join.disabled=true;
 meeting.dataset.ratio=read('ratio')||'wide';
 function send(type,data={}){if(frame)frame.postMessage({type,embed,...data},origin)}
@@ -45,7 +45,7 @@ $('open-otp').onclick=openAdmin;
 window.addEventListener('message',e=>{const d=e.data;if(!embed||!d||d.embed!==embed||!allowedOrigin(e.origin)||!e.source)return;
 if(d.type===(guest?'ngi-guest-ready':'ngi-admin-ready')){if(frame&&frame!==e.source)return;frame=e.source;origin=e.origin;if(guest){guestSend('ngi-guest-ack');guestSend('ngi-guest-check')}else{send('ngi-admin-ack',{session:read('auth'),challenge:read('challenge')});$('otp-frame-status').textContent='Email verification ready.'}return}
 if(e.source!==frame||e.origin!==origin)return;
-if(guest){if(d.type==='ngi-guest-status'){if(!d.active){closing=true;ready=false;join.disabled=true;reset('Invitation expired or session ended. Request a new link.');return}lastCheck=Date.now();if(!receipt&&!closing){ready=true;join.disabled=false;msg('Invitation verified. Enter your name and optional photo.')}}if(d.type==='ngi-guest-token'&&!closing){receipt=d.receipt;lastCheck=Date.now();ready=false;connect(d.room,d.token)}if(d.type==='ngi-guest-error'){join.disabled=true;ready=false;msg(d.message||'Invitation unavailable. Request a new link.')}return;}
+if(guest){if(d.type==='ngi-guest-status'){if(!d.active){closing=true;ready=false;join.disabled=true;reset('Invitation expired or session ended. Request a new link.');return}lastCheck=Date.now();if(!receipt&&!closing&&!connecting){ready=true;join.disabled=false;msg('Invitation verified. Enter your name and optional photo.')}}if(d.type==='ngi-guest-token'&&!closing){if(!/^[a-f0-9]{64}$/.test(d.receipt||'')){msg('Invitation verification failed. Request a new link.');return}receipt=d.receipt;lastCheck=Date.now();ready=false;connect(d.room,d.token)}if(d.type==='ngi-guest-error'){join.disabled=true;ready=false;msg(d.message||'Invitation unavailable. Request a new link.')}return;}
 if(d.type==='ngi-admin-challenge')save('challenge',d.challenge);
 if(d.type==='ngi-admin-auth'){save('auth',d.session);save('challenge','')}
 if(d.type==='ngi-admin-clear'){save('auth','');reset('Verification expired.')}
