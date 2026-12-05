@@ -73,7 +73,7 @@
         event.preventDefault();
         taps = 0; firstTap = 0;
         try { sessionStorage.setItem("ngi-live-logo-entry", "1"); } catch {} 
-        location.assign("/live-session/");
+        location.assign("/live-session/?v=ngi-live-20261205-2");
       }
     });
   }
