@@ -53,6 +53,29 @@
     reduced.addEventListener("change",()=>{if(motion){const open=toggle.getAttribute("aria-expanded")==="true";cancelMotion();links.classList.toggle("open",open);if(!open)closeGroups();}});
     resetNav();
   }
+  // The organizer entry is intentionally omitted from public navigation.
+  const isLiveLink = a => {
+    try { const u = new URL(a.getAttribute("href"), location.href);
+      return u.origin === location.origin && /^\/live-session(?:\/index\.html|\/)?$/.test(u.pathname);
+    } catch { return false; }
+  };
+  document.querySelectorAll(".ngi-nav a[href]").forEach(a => {
+    if (isLiveLink(a)) a.remove();
+  });
+  const logo = document.querySelector(".site-header .brand-logo, .brand-logo");
+  if (logo && !/^\/live-session(?:\/index\.html|\/)?$/.test(location.pathname)) {
+    let taps = 0, firstTap = 0;
+    logo.addEventListener("click", event => {
+      const now = Date.now();
+      if (!firstTap || now - firstTap > 6000) { firstTap = now; taps = 0; }
+      taps++;
+      if (taps >= 5) {
+        event.preventDefault();
+        taps = 0; firstTap = 0;
+        location.assign("/live-session/");
+      }
+    });
+  }
   const hero=document.querySelector(".ngi-empowering-hero");
   if(hero){
     const slides=[...hero.querySelectorAll("[data-ngi-slide]")], controls=hero.querySelector(".ngi-hero-controls"), pause=hero.querySelector("[data-hero-pause]");
